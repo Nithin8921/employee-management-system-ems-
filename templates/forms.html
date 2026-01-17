@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Forms - Employee Management System{% endblock %}
+
+{% block content %}
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-folder-plus"></i> Dynamic Forms</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createFormModal">
+            <i class="fas fa-plus"></i> New Form
+        </button>
+    </div>
+</div>
+
+<!-- Form Selection and Fields Section -->
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Select Form to Manage Fields</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label for="formSelector" class="form-label">Choose a Form:</label>
+            <select class="form-select" id="formSelector">
+                <option value="">-- Select a Form --</option>
+                {% for form in forms %}
+                <option value="{{ form.id }}">{{ form.form_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Form Details Section -->
+        <div id="formDetailsSection" style="display: none;">
+            <div class="alert alert-info">
+                <strong>Form:</strong> <span id="selectedFormName"></span><br>
+                <strong>Description:</strong> <span id="selectedFormDesc"></span>
+            </div>
+
+            <!-- Add/Edit Field Form -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-plus-circle"></i> Add New Field</h6>
+                </div>
+                <div class="card-body">
+                    <form id="addFieldForm">
+                        <input type="hidden" id="formId" value="">
+                        <input type="hidden" id="fieldId" value="">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fieldName" class="form-label">Field Name</label>
+                                <input type="text" class="form-control" id="fieldName" placeholder="e.g., Email, Phone Number" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="fieldType" class="form-label">Field Type</label>
+                                <select class="form-select" id="fieldType" required>
+                                    <option value="">-- Select Type --</option>
+                                    <option value="text">Text</option>
+                                    <option value="email">Email</option>
+                                    <option value="number">Number</option>
+                                    <option value="date">Date</option>
+                                    <option value="select">Dropdown</option>
+                                    <option value="textarea">Text Area</option>
+                                    <option value="checkbox">Checkbox</option>
+                                    <option value="radio">Radio Button</option>
+                                    <option value="file">File Upload</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="isRequired" value="true">
+                                <label class="form-check-label" for="isRequired">
+                                    Required Field
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn btn-success" id="saveFieldBtn">
+                                <i class="fas fa-save"></i> Add Field
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="cancelFieldBtn" style="display: none;">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Fields List -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-list-ul"></i> Form Fields (<span id="fieldCount">0</span>)</h6>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Field Name</th>
+                                <th>Type</th>
+                                <th>Required</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fieldsTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Select a form to view fields</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Forms List (if you want to keep it) -->
+<div id="formsList" class="row">
+    {% for form in forms %}
+    
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">No forms created yet. Click "New Form" to get started.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Create Form Modal -->
+<div class="modal fade" id="createFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-plus"></i> Create New Form</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="id_save_form_master_form" action="{% url 'forms:form-master-save' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="formName" class="form-label">Form Name</label>
+                        <input type="text" class="form-control" id="formName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="formDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="formDescription" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" id="id_add_form" class="btn btn-primary">Create Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="{% static 'js/forms/forms.js' %}"></script>
+
+<script>
+    // Field type display names
+    const fieldTypes = {
+        'text': 'Text Input',
+        'email': 'Email',
+        'number': 'Number',
+        'date': 'Date',
+        'select': 'Dropdown',
+        'textarea': 'Text Area',
+        'checkbox': 'Checkbox',
+        'radio': 'Radio Button',
+        'file': 'File Upload'
+    };
+
+    $(document).ready(function() {
+        // Form selector change
+        $('#formSelector').on('change', function() {
+            const formId = $(this).val();
+            if (formId) {
+                loadFormFields(formId);
+            } else {
+                $('#formDetailsSection').hide();
+            }
+        });
+
+        // Load form fields
+        function loadFormFields(formId) {
+            $.ajax({
+                url: "{% url 'forms:get-form-fields' %}",
+                type: 'GET',
+                data: { form_id: formId },
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 1) {
+                        const form = response.form;
+                        const fields = response.fields;
+
+                        // Update form details
+                        $('#selectedFormName').text(form.name);
+                        $('#selectedFormDesc').text(form.description || 'No description');
+                        $('#formId').val(form.id);
+                        $('#fieldId').val('');
+
+                        // Reset form
+                        $('#addFieldForm')[0].reset();
+                        $('#saveFieldBtn').html('<i class="fas fa-save"></i> Add Field');
+                        $('#cancelFieldBtn').hide();
+
+                        // Display fields
+                        if (fields.length > 0) {
+                            let html = '';
+                            fields.forEach(field => {
+                                const requiredBadge = field.is_required ? '<span class="badge bg-danger">Required</span>' : '<span class="badge bg-secondary">Optional</span>';
+                                const createdDate = new Date(field.created_at).toLocaleDateString();
+                                html += `
+                                    <tr>
+                                        <td><strong>${field.field_name}</strong></td>
+                                        <td><span class="badge bg-primary">${fieldTypes[field.field_type] || field.field_type}</span></td>
+                                        <td>${requiredBadge}</td>
+                                        <td>${createdDate}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-warning edit-field" data-field-id="${field.id}" data-field-name="${field.field_name}" data-field-type="${field.field_type}" data-is-required="${field.is_required}">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </button>
+                                            <button class="btn btn-sm btn-danger delete-field" data-field-id="${field.id}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </td>
+                                    </tr>
+                                `;
+                            });
+                            $('#fieldsTableBody').html(html);
+                        } else {
+                            $('#fieldsTableBody').html('<tr><td colspan="5" class="text-center text-muted">No fields added yet</td></tr>');
+                        }
+
+                        $('#fieldCount').text(fields.length);
+                        $('#formDetailsSection').show();
+
+                        // Attach event handlers
+                        attachFieldHandlers();
+                    }
+                }
+            });
+        }
+
+        // Attach field action handlers
+        function attachFieldHandlers() {
+            // Edit field
+            $(document).on('click', '.edit-field', function() {
+                const fieldId = $(this).data('field-id');
+                const fieldName = $(this).data('field-name');
+                const fieldType = $(this).data('field-type');
+                const isRequired = $(this).data('is-required');
+
+                $('#fieldId').val(fieldId);
+                $('#fieldName').val(fieldName);
+                $('#fieldType').val(fieldType);
+                $('#isRequired').prop('checked', isRequired);
+                $('#saveFieldBtn').html('<i class="fas fa-save"></i> Update Field');
+                $('#cancelFieldBtn').show();
+
+                // Scroll to form
+                $('html, body').animate({
+                    scrollTop: $('#addFieldForm').offset().top - 100
+                }, 300);
+            });
+
+            // Delete field
+            $(document).on('click', '.delete-field', function() {
+                if (confirm('Are you sure you want to delete this field?')) {
+                    const fieldId = $(this).data('field-id');
+                    const formId = $('#formId').val();
+
+                    $.ajax({
+                        url: "{% url 'forms:delete-form-field' %}",
+                        type: 'POST',
+                        contentType: 'application/json',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        data: JSON.stringify({
+                            field_id: fieldId,
+                            form_id: formId
+                        }),
+                        dataType: 'json',
+                        success: function(response) {
+                            if (response.status === 1) {
+                                toastr.success(response.message);
+                                loadFormFields(formId);
+                            } else {
+                                toastr.error('Error: ' + response.message);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Add/Update field form submission
+        $('#addFieldForm').on('submit', function(e) {
+            e.preventDefault();
+
+            const formId = $('#formId').val();
+            const fieldId = $('#fieldId').val();
+            const fieldName = $('#fieldName').val();
+            const fieldType = $('#fieldType').val();
+            const isRequired = $('#isRequired').is(':checked');
+
+            $.ajax({
+                url: "{% url 'forms:save-form-field' %}",
+                type: 'POST',
+                contentType: 'application/json',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                data: JSON.stringify({
+                    form_id: formId,
+                    field_id: fieldId || null,
+                    field_name: fieldName,
+                    field_type: fieldType,
+                    is_required: isRequired
+                }),
+                dataType: 'json',
+                success: function(response) {
+                    if (response.status === 1) {
+                        toastr.success(response.message);
+                        loadFormFields(formId);
+                    } else {
+                        toastr.error('Error: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    toastr.error('Error saving field. Please try again.');
+                }
+            });
+        });
+
+        // Cancel edit
+        $('#cancelFieldBtn').on('click', function() {
+            $('#fieldId').val('');
+            $('#addFieldForm')[0].reset();
+            $('#saveFieldBtn').html('<i class="fas fa-save"></i> Add Field');
+            $('#cancelFieldBtn').hide();
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Employees - Employee Management System{% endblock %}
+
+{% block content %}
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-users"></i> Employees</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createEmployeeModal">
+            <i class="fas fa-plus"></i> New Employee
+        </button>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="text-muted mb-0"><i class="fas fa-info-circle"></i> DataTable search, pagination, and filtering are built-in below.</p>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover" id="id_employee_list">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Employee Code</th>
+                <th>Designation</th>
+                <th>Form</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<nav aria-label="Page navigation" id="pagination"></nav>
+
+<!-- Create Employee Modal -->
+<div class="modal fade" id="createEmployeeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus"></i> Create Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="createEmployeeForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <!-- Basic Info Section -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-user"></i> Basic Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="employeeName" name="employee_name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeMiddleName" class="form-label">Middle Name</label>
+                                    <input type="text" class="form-control" id="employeeMiddleName" name="employee_middle_name">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="employeeLastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="employeeLastName" name="employee_last_name" >
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeUsername" class="form-label">Employee ID</label>
+                                    <input type="text" class="form-control" id="employeeUsername" name="employee_username" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeGender" class="form-label">Gender</label>
+                                    <select class="form-select" id="employeeGender" name="employee_gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>  
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>    
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeAge" class="form-label">Age</label>
+                                    <input type="number" class="form-control" id="employeeAge" name="employee_age">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeePhone" class="form-label">Phone</label>
+                                    <input type="text" class="form-control" id="employeePhone" name="employee_phone" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="employeeAddress" class="form-label">Address</label>
+                                <textarea class="form-control" id="employeeAddress" name="employee_address" rows="2"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeDateOfJoining" class="form-label">Date of Joining</label>
+                                    <input type="date" class="form-control" id="employeeDateOfJoining" name="employee_date_of_joining" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="employeeDesignation" class="form-label">Designation</label>
+                                    <input type="text" class="form-control" id="employeeDesignation" name="employee_designation">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Selection Section -->
+                    <!-- <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-folder-plus"></i> Form Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="employeeFormSelect" class="form-label">Select Form</label>
+                                <select class="form-select" id="employeeFormSelect" name="form_id">
+                                    <option value="">-- Select a Form (Optional) --</option>
+                                    {% for form in forms %}
+                                    <option value="{{ form.id }}">{{ form.form_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div id="dynamicFormFieldsContainer" style="display: none;">
+                                <div id="dynamicFormFields"></div>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Create Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Employee Modal -->
+<div class="modal fade" id="editEmployeeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit"></i> Edit Employee</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editEmployeeForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" id="editEmployeeId">
+                    
+                    <!-- Basic Info Section -->
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-user"></i> Basic Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeeName" class="form-label">First Name</label>
+                                    <input type="text" class="form-control" id="editEmployeeName" name="employee_name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeeMiddleName" class="form-label">Middle Name</label>
+                                    <input type="text" class="form-control" id="editEmployeeMiddleName" name="employee_middle_name">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editEmployeeLastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="editEmployeeLastName" name="employee_last_name" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeeGender" class="form-label">Gender</label>
+                                    <select class="form-select" id="editEmployeeGender" name="employee_gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>  
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>    
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeeAge" class="form-label">Age</label>
+                                    <input type="number" class="form-control" id="editEmployeeAge" name="employee_age">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeePhone" class="form-label">Phone</label>
+                                    <input type="text" class="form-control" id="editEmployeePhone" name="employee_phone">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="editEmployeeDateOfJoining" class="form-label">Date of Joining</label>
+                                    <input type="date" class="form-control" id="editEmployeeDateOfJoining" name="employee_date_of_joining">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editEmployeeAddress" class="form-label">Address</label>
+                                <textarea class="form-control" id="editEmployeeAddress" name="employee_address" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editEmployeeDesignation" class="form-label">Designation</label>
+                                <input type="text" class="form-control" id="editEmployeeDesignation" name="employee_designation">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Fields Section -->
+                    <!-- <div class="card">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0"><i class="fas fa-folder-plus"></i> Form Fields</h6>
+                        </div>
+                        <div class="card-body">
+                            <div id="editDynamicFormFields"></div>
+                        </div>
+                    </div> -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Define all API URLs as variables
+    const API_URLS = {
+        employeeListDataTable: "{% url 'employees:employee-list-datatable' %}",
+        getFormFields: "{% url 'employees:get-form-fields' %}",
+        employeeMasterSave: "{% url 'employees:employee-master-save' %}",
+        employeeDetail: "{% url 'employees:employee-detail' %}",
+        employeeUpdate: "{% url 'employees:employee-update' %}",
+        employeeDelete: "{% url 'employees:employee-delete' %}"
+    };
+</script>
+
+<script src="{% static 'js/employee/employee_datatable.js' %}"></script>
+
+
+{% endblock %}
